@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +35,32 @@ class AuthController extends Controller
         $username = $request->input('text_username');
         $password = $request->input('text_password');
 
+        //check if user exists
+        $user = User::where('username', $username)
+                    ->where('deleted_at', NULL)
+                    ->first();
+
+        if(!$user){
+            return redirect()->back()->withInput()->with('loginError', 'Username ou password incorretos.');
+        }
+
+        echo "<pre>";
+        print_r($user);
+        echo "</pre>";
+        /*
+        //get all the users from the database
+
+        //$users = User::all()->toArray();
+
+        //as an object instance of the model's class
+        $userModel = new User();
+        $users = $userModel->all()->toArray();
+        echo "<pre>";
+        print_r($users);
+        echo "</pre>";
+        */
+        /*
+
         //test database connection
         try {
             DB::connection()->getPdo();
@@ -43,6 +70,7 @@ class AuthController extends Controller
         }
 
         echo "FIM!";
+        */
 
     }
 
