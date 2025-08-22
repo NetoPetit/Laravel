@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 class AuthController extends Controller
 {
     public function login(){
+
         return view('login');
+
     }
 
     public function loginSubmit(Request $request){
@@ -44,9 +46,23 @@ class AuthController extends Controller
             return redirect()->back()->withInput()->with('loginError', 'Username ou password incorretos.');
         }
 
-        echo "<pre>";
-        print_r($user);
-        echo "</pre>";
+        if(!password_verify($password, $user->password)){
+            return redirect()->back()->withInput()->with('loginError', 'Username ou password incorretos.');
+        }
+
+        //update last login
+        $user->last_login = date('Y-m-d H:i:s');
+        $user->save();
+
+        //login user
+        session([
+            'user' => [
+                'id' => $user->id,
+                'username' => $user->username
+                ]
+            ]);
+
+        echo "LOGIN COM SUCESSO";
         /*
         //get all the users from the database
 
@@ -75,6 +91,10 @@ class AuthController extends Controller
     }
 
     public function logout(){
-        echo "logout";
+
+        //logout from the application
+        session()->forget('user');
+        return redirect()->to('/login');
+
     }
 }
