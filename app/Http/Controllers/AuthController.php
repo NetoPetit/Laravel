@@ -60,9 +60,10 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'username' => $user->username
                 ]
-            ]);
+        ]);
 
-        echo "LOGIN COM SUCESSO";
+        //redirect to home
+        return redirect()->to('/');
         /*
         //get all the users from the database
 
